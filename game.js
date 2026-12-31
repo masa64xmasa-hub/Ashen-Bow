@@ -274,7 +274,6 @@ function updateBoss(dt){
   else{ax=1.4;if(B.t<=0)rest(.3)}
   arm.rotation.x=lerp(arm.rotation.x,ax,Math.min(1,rate*dt));arm.rotation.y=lerp(arm.rotation.y,ay,Math.min(1,rate*dt));
   boss.rotation.x=lerp(boss.rotation.x,B.s=='stagger'?.45:0,Math.min(1,6*dt));
-  if(bp.length()>20)bp.setLength(20);
 }
 function collide(p,r){
   for(const c of pillars){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>0){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m}}

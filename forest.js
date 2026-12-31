@@ -43,12 +43,12 @@ function updateFoes(dt){
   const h=hero.position;
   foes.forEach(f=>{
     const p=f.g.position,dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz);
-    f.g.visible=d<48&&h.z<-15;if(!f.g.visible)return;
+    f.g.visible=d<48;if(!f.g.visible)return;
     if(!f.m&&(actor.knight||!f.plain))dress(f);
     if(f.s!='dead'&&mode=='play'){
       f.t-=dt;
       if(f.s=='idle'||f.s=='chase'){
-        f.s=d<17?'chase':'idle';
+        f.s=d<(f.s=='chase'?45:17)?'chase':'idle';
         if(f.s=='chase'){f.g.rotation.y=Math.atan2(dx,dz);if(d>2.3){p.x+=dx/d*3*dt;p.z+=dz/d*3*dt;collide(p,.5)}else{f.s='wind';f.t=.8;sfx.tell()}}
       }else if(f.s=='wind'){if(f.t>.25)f.g.rotation.y=Math.atan2(dx,dz);if(f.t<=0){f.s='rec';f.t=1.1;sfx.slash();if(d<3&&(dx*Math.sin(f.g.rotation.y)+dz*Math.cos(f.g.rotation.y))/d>.3)hurt(14)}}
       else if(f.t<=0)f.s='idle';

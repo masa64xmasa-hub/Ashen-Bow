@@ -68,7 +68,7 @@ collide=(p,r)=>{
 const solidN=blocked;blocked=p=>solidN(p)||(p.y<7&&walls.some(([a,b,c,d])=>p.x>a&&p.x<b&&p.z>c&&p.z<d));
 /* 遠くへ離れると騎士は持ち場へ戻る */
 const playerN=updatePlayer;updatePlayer=dt=>{playerN(dt);
-  if(fight&&Math.hypot(hero.position.x,hero.position.z)>42){fight=false;B.hp=1000;B.s='idle';B.t=1.8;B.rage=false;armor.emissive.setHex(0);boss.position.set(0,0,-6);waves.forEach(w=>scene.remove(w.o));waves=[];rains.forEach(r=>r.o.forEach(o=>scene.remove(o)));rains=[];say('騎士は持ち場へ戻った')}
+  if(fight&&hero.position.distanceTo(boss.position)>55){fight=false;B.hp=1000;B.s='idle';B.t=1.8;B.rage=false;armor.emissive.setHex(0);boss.position.set(0,0,-6);waves.forEach(w=>scene.remove(w.o));waves=[];rains.forEach(r=>r.o.forEach(o=>scene.remove(o)));rains=[];say('騎士は持ち場へ戻った')}
 };
 moon.shadow.camera.left=moon.shadow.camera.bottom=-42;moon.shadow.camera.right=moon.shadow.camera.top=42;moon.shadow.camera.far=90;moon.shadow.camera.updateProjectionMatrix();
 const postN=window.post;window.post=(s,c)=>{gate.visible=north.visible=false;gr.time.value=performance.now()/1000;gr.center.value.set(hero.position.x,hero.position.z);postN(s,c);gr.fogDensity.value=scene.fog.density};
