@@ -40,7 +40,7 @@ button:hover,button:focus-visible{background:#3a1013}
 <div id="cross" class="a"></div><div id="dot" class="a"></div><div id="hurt" class="a"></div><div id="big" class="a"></div>
 <button id="retry">再び挑む</button>
 <div id="menu">
-<h1>灰弓の誓い</h1><small>版6</small>
+<h1>灰弓の誓い</h1><small>版7</small>
 <div>WASD：移動　マウス：視点　Space：ローリング<br>右クリック長押し：精密エイム　左クリック長押し：引き絞り、離して射る<br>1・2・3：矢の切替　R：灰瓶で回復　Esc：中断<br>頭を深く引いた矢で射抜けば、騎士は体勢を崩す</div>
 <button id="start">闘技場へ</button>
 </div>
@@ -781,8 +781,20 @@ function setup(name,parent,height,anims,ready){
     const s=height/(hi-lo);m.scale.multiplyScalar(s);m.position.y=-lo*s;
     parent.add(m);actor[name]=u;ready(u);
     anims.forEach(a=>fbx(`${name}_${a}.fbx`,g=>{
-      const c=g.animations[0];if(!c)return report(`${name}_${a}.fbx`,'動きが入っていない');
-      c.tracks.forEach(t=>{if(/Hips\.position$/i.test(t.name))for(let i=0;i<t.values.length;i+=3){t.values[i]=t.values[0];t.values[i+2]=t.values[2]}});
+      const src=g.animations.slice().sort((x,y)=>y.tracks.length-x.tracks.length)[0];
+      if(!src||!src.tracks.length)return report(`${name}_${a}.fbx`,'動きが入っていない');
+      const tracks=[];
+      src.tracks.forEach(t=>{
+        const dot=t.name.lastIndexOf('.'),key=t.name.slice(0,dot).replace(/^mixamorig\d*:?/i,''),prop=t.name.slice(dot+1),bone=u.bone[key];
+        if(!bone||prop=='scale'||(prop=='position'&&key!='Hips'))return;
+        const n=t.clone();n.name=bone.name+'.'+prop;
+        if(prop=='position'){const k=n.values[1]?bone.position.y/n.values[1]:1,x=bone.position.x,z=bone.position.z;
+          for(let i=0;i<n.values.length;i+=3){n.values[i]=x;n.values[i+1]*=k;n.values[i+2]=z}}
+        tracks.push(n);
+      });
+      if(!tracks.length)return report(`${name}_${a}.fbx`,'骨の名前が合わない');
+      report(`${name}_${a}.fbx`,'OK（骨'+tracks.length+'）');
+      const c=new THREE.AnimationClip(a,-1,tracks);
       u.clips[a]=c;if(a=='idle'){play_(u,'idle');u.mix.update(.1)}
     }));
   });
