@@ -62,5 +62,11 @@ const playerL=updatePlayer;updatePlayer=dt=>{
     if(f.plain&&f.g.visible&&f.s!='dead'){walk(f.legs,clock*7,f.s=='chase'?.55:0);f.arm.rotation.x=lerp(f.arm.rotation.x,f.s=='wind'?-2.4:f.s=='rec'&&f.t>.8?.5:0,Math.min(1,dt*(f.s=='rec'?20:6)))}
   });
 };
-const postL=window.post;window.post=(s,c)=>{water.time.value=performance.now()/1000;postL(s,c)};
+const postL=window.post;window.post=(s,c)=>{water.time.value=performance.now()/1000;
+  /* オークの足元を地面に合わせる（いちばん低い骨を基準にする） */
+  const q=V();foes.forEach(f=>{
+    if(!f.m||!f.g.visible)return;f.g.updateMatrixWorld(true);let low=1e9;
+    for(const k in f.bone)low=Math.min(low,f.bone[k].getWorldPosition(q).y);
+    if(low<1e9){f.body.position.y-=(low-f.g.position.y-.06)/f.g.scale.y;f.body.updateMatrixWorld(true)}
+  });postL(s,c)};
 spawn();
