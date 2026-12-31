@@ -762,7 +762,7 @@ rags(body,.23,.38,-.05,.55,hood,.8);rags(boss,.66,.95,1.5,.95,cloth,.7);
 <script>
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版8　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版9　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
 function fbx(file,ok){report(file,'読込中');new THREE.FBXLoader().load(file,g=>{report(file,'OK');ok(g)},undefined,()=>report(file,'なし'))}
 function setup(name,parent,height,anims,ready){
@@ -837,7 +837,19 @@ window.post=(s,c)=>{
     K.mix.update(dt);boss.updateMatrixWorld(true);
     const heat=B.s=='wind'?1-B.t/B.full:0;K.mats.forEach(m=>m.emissive&&m.emissive.setRGB(heat*.45,heat*.05,0));
     const hd=K.bone.Head;if(hd){head.position.copy(boss.worldToLocal(hd.getWorldPosition(V())));head.position.y+=.25}
-    const rh=K.bone.RightHand;if(rh&&!K.sword)arm.position.copy(boss.worldToLocal(rh.getWorldPosition(V())));
+    const rh=K.bone.RightHand;
+    if(rh&&!K.sword){
+      const at=n=>K.bone[n]&&boss.worldToLocal(K.bone[n].getWorldPosition(V()));
+      const hand=at('RightHand'),index=at('RightHandIndex1'),pinky=at('RightHandPinky1'),fore=at('RightForeArm');
+      arm.position.copy(hand);
+      if(index&&pinky&&fore){
+        /* 握りの向き＝小指の付け根から人差し指の付け根。刃はその先に伸びる */
+        const z=index.clone().sub(pinky).normalize(),x=hand.clone().sub(fore);
+        x.addScaledVector(z,-x.dot(z)).normalize();
+        arm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,z.clone().cross(x),z));
+        arm.position.lerp(index.clone().add(pinky).multiplyScalar(.5),.8);
+      }
+    }
   }
   ammo_=arrows.length;hx_=hero.position.x;hz_=hero.position.z;bx_=boss.position.x;bz_=boss.position.z;
   (prevPost||raw)(s,c);
