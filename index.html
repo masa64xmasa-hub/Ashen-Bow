@@ -762,7 +762,7 @@ rags(body,.23,.38,-.05,.55,hood,.8);rags(boss,.66,.95,1.5,.95,cloth,.7);
 <script>
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版10　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版11　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
 function fbx(file,ok){report(file,'読込中');new THREE.FBXLoader().load(file,g=>{report(file,'OK');ok(g)},undefined,()=>report(file,'なし'))}
 function setup(name,parent,height,anims,ready){
@@ -813,7 +813,7 @@ setup('knight',boss,3.8,['idle','walk','run','attack1','attack2','jump','cast','
   if(u.sword)arm.visible=false;else{arm.children.forEach(o=>o.visible=o===sword);sword.traverse(o=>o.visible=true);sword.position.z=0}
 });
 const hitBase=bossAt;bossAt=p=>actor.knight&&p.distanceTo(head.getWorldPosition(hp3))<.6?'head':hitBase(p);
-const bossBase=updateBoss;updateBoss=dt=>{bossBase(dt);if(actor.knight&&mode=='win')boss.rotation.x=0};
+const bossBase=updateBoss;updateBoss=dt=>{bossBase(dt);if(actor.knight&&actor.knight.clips.death&&mode=='win')boss.rotation.x=0};
 let t0=0,hx_=0,hz_=0,bx_=0,bz_=0,key_='',n_=0,ammo_=0;
 const prevPost=window.post;
 window.post=(s,c)=>{
@@ -829,12 +829,31 @@ window.post=(s,c)=>{
   }
   if(dt>0&&K){
     const v=Math.hypot(boss.position.x-bx_,boss.position.z-bz_)/dt,k=B.s+B.atk+B.step;if(k!=key_){key_=k;n_++}
-    if(mode=='win')play_(K,'death');
-    else if(B.s=='wind'&&B.atk=='dash'){play_(K,'idle');boss.rotation.x=.35}
-    else if(B.s=='wind'||B.s=='strike'&&B.atk=='combo'){if(B.s=='wind')play_(K,B.atk=='wave'||B.step==2?'attack2':'attack1',B.full+.45,n_)}
-    else if(B.s=='leap')play_(K,'jump',1.3);else if(B.s=='rain')play_(K,'cast',1.6);else if(B.s=='stagger')play_(K,'hit',1,n_);
-    else if(B.s=='strike'&&B.atk=='dash'){play_(K,K.clips.run?'run':'walk');boss.rotation.x=.35}
-    else if(B.s!='recover'&&B.s!='strike')play_(K,v>.3?'walk':'idle');
+    /* 剣の振り：解析した動き（振りかぶり0.45、命中0.55、振り終わり0.66）を当たり判定の時刻に合わせる */
+    const pose=(n,f)=>{play_(K,n,1,'m');if(K.act){K.act.timeScale=0;K.act.time=clamp(f,0,.999)*K.act.getClip().duration}};
+    const loop=(n,rate)=>{play_(K,n);if(K.act)K.act.timeScale=rate};
+    if(mode=='win'){if(K.clips.death)play_(K,'death')}
+    else if(B.s=='wind'&&B.atk=='dash'){K.last=null;loop('idle',1);boss.rotation.x=.35}
+    else if(B.s=='wind'){
+      const n=B.atk=='wave'||B.step==2?'attack2':'attack1',back=B.atk=='combo'&&B.step==1;
+      let e=clamp((1-B.t/B.full)*1.35,0,1);e=e*e*(3-2*e);
+      pose(n,back?.66:.45*e);K.last={n,back};
+    }else if(B.s=='strike'&&B.atk=='dash'){K.last=null;loop(K.clips.run?'run':'walk',K.clips.run?1.8:2);boss.rotation.x=.35}
+    else if(B.s=='strike'&&K.last){
+      const q=clamp(1-B.t/.22,0,1);
+      pose(K.last.n,K.last.back?.66-.26*clamp(q/.6,0,1):q<.41?.45+.1*q/.41:.55+.11*(q-.41)/.59);
+    }else if(B.s=='leap'){
+      const k=clamp(1-B.t/1.2,0,1),n=K.clips.jump?'jump':'attack2';K.last={n,back:false};
+      pose(n,k<.85?.45*clamp(k*1.8,0,1):.45+.1*(k-.85)/.15);
+    }else if(B.s=='recover'&&K.last){
+      if(K.recKey!=n_){K.recKey=n_;K.rec=B.t}
+      const r=clamp((K.rec-B.t)/(K.rec*.7),0,1);
+      pose(K.last.n,K.last.back?.4*(1-r):(K.last.n==(K.clips.jump&&'jump')?.55:.66)+.34*r);
+    }else{
+      K.last=null;
+      if(B.s=='rain')loop('cast',1);else if(B.s=='stagger')loop('hit',1);
+      else if(B.s=='idle'&&v>.3)loop('walk',clamp(v/2.68,.6,1.6));else loop('idle',1);
+    }
     K.mix.update(dt);boss.updateMatrixWorld(true);
     const heat=B.s=='wind'?1-B.t/B.full:0;K.mats.forEach(m=>m.emissive&&m.emissive.setRGB(heat*.45,heat*.05,0));
     const hd=K.bone.Head;if(hd){head.position.copy(boss.worldToLocal(hd.getWorldPosition(V())));head.position.y+=.25}
