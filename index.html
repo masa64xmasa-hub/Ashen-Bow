@@ -519,7 +519,7 @@ renderer.render=(s,c)=>{
   if(!on&&pad.style.display=='block'){stick(0,0);for(const k in ptr)delete ptr[k]}
   pad.style.display=on?'block':'none';
   c.updateProjectionMatrix();
-  raw(s,c);
+  (window.post||raw)(s,c);
 };
 </script>
 <style>#fg{position:fixed;left:28px;bottom:14px;width:200px;height:5px;background:#000a;pointer-events:none}#fg i{display:block;height:100%;background:#e8c16a}
@@ -665,6 +665,92 @@ const o_boss=updateBoss;updateBoss=dt=>{
   if(mode=='win'&&!done){done=true;const t=Math.round(st0.t),rank=t<90&&P.hp>50?'S':t<180?'A':'B';say(`討伐時間 ${t}秒　命中 ${st0.hit}　頭部 ${st0.head}　評価 ${rank}`);noteT=1e9}
 };
 reset();mode='title';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+/* ===== ブルーム（公式アドオン） ===== */
+if(THREE.UnrealBloomPass){
+  const target=new THREE.WebGLRenderTarget(innerWidth,innerHeight);target.texture.encoding=THREE.sRGBEncoding;
+  const fx=new THREE.EffectComposer(renderer,target);
+  fx.addPass(new THREE.RenderPass(scene,camera));
+  fx.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.5,.82));
+  const fit=()=>{fx.setPixelRatio(renderer.getPixelRatio());fx.setSize(innerWidth,innerHeight)};fit();addEventListener('resize',fit);
+  window.post=()=>{const keep=renderer.render;renderer.render=raw;renderer.setRenderTarget(null);fx.render();renderer.render=keep};
+}
+/* ===== 実写テクスチャ（Poly Haven / CC0） ===== */
+const tl=new THREE.TextureLoader();tl.setCrossOrigin('anonymous');
+function pbr(name,rep,apply){
+  [['diff','map'],['nor_gl','normalMap'],['rough','roughnessMap']].forEach(([s,key])=>tl.load(`https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/${name}/${name}_${s}_1k.jpg`,t=>{
+    t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=8;if(key=='map')t.encoding=THREE.sRGBEncoding;apply(key,t)}));
+}
+scene.traverse(o=>{if(o.geometry&&o.geometry.type=='CircleGeometry')pbr('cobblestone_floor_08',9,(k,t)=>{const m=o.material;m[k]=t;m.bumpMap=null;m.metalness=.05;m.roughness=.9;m.color.set(0xb8b4ae);m.needsUpdate=true})});
+pbr('castle_brick_07',2,(k,t)=>{stone[k]=t;stone.bumpMap=null;stone.color.set(0xb0aaa2);stone.needsUpdate=true});
+const key=new THREE.PointLight(0xffd9b0,.7,14);scene.add(key);
+/* ===== アニメーション付きモデル（KayKit / CC0） ===== */
+const BASE='https://cdn.jsdelivr.net/gh/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0@672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/';
+let H=null,K=null;
+function load(file,parent,height,hide,done){
+  if(!THREE.GLTFLoader)return;
+  new THREE.GLTFLoader().load(BASE+file,g=>{
+    const m=g.scene,b=new THREE.Box3().setFromObject(m);m.scale.setScalar(height/(b.max.y-b.min.y));
+    const u={m,mix:new THREE.AnimationMixer(m),clips:g.animations,cur:'',blade:[],head:null};
+    m.traverse(o=>{
+      if(hide.test(o.name))o.visible=false;
+      if(/^head$/i.test(o.name)&&o.isBone)u.head=o;
+      if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material=o.material.clone();o.material.envMapIntensity=.8;
+        if(/2H_Sword/i.test(o.name)||o.parent&&/2H_Sword/i.test(o.parent.name))u.blade.push(o.material)}
+    });
+    parent.add(m);done(u);anim(u,'Idle');u.mix.update(.3);
+  },undefined,()=>say('モデルを読み込めないため、簡易表示で続けます'));
+}
+function anim(u,name,opt={}){
+  const id=name+(opt.id||'');if(u.cur==id)return;
+  const c=u.clips.find(a=>a.name==name)||u.clips.find(a=>a.name.startsWith(name.split('_')[0]));if(!c)return;
+  const a=u.mix.clipAction(c);if(u.act&&u.act!==a)u.act.fadeOut(.12);
+  a.reset().setLoop(opt.once?THREE.LoopOnce:THREE.LoopRepeat,Infinity).fadeIn(.12).play();a.clampWhenFinished=!!opt.once;
+  a.timeScale=opt.len?c.duration*(opt.at||1)/opt.len:1;u.act=a;u.cur=id;
+}
+load('Rogue_Hooded.glb',hero,1.9,/Knife|Crossbow|Throwable/i,u=>{H=u;body.children.forEach(o=>{if(o!==bow)o.visible=false})});
+load('Knight.glb',boss,3.8,/Shield|1H_Sword|Offhand/i,u=>{K=u;boss.traverse(o=>{if(o.isMesh)o.visible=false});arm.visible=false;u.m.traverse(o=>{if(o.isMesh){o.visible=true;o.material.color.multiplyScalar(.6)}});u.m.traverse(o=>{if(/Shield|1H_Sword|Offhand/i.test(o.name))o.visible=false})});
+const baseAt=bossAt;bossAt=p=>K&&p.distanceTo(head.getWorldPosition(hp3))<.7?'head':baseAt(p);
+let was=0,hx=0,hz=0,bx=0,bz=0,seq=0,state='';
+const boss2=updateBoss;updateBoss=dt=>{boss2(dt);if(K&&mode=='win')boss.rotation.x=0};
+const before=window.post;
+window.post=(s,c)=>{
+  const dt=Math.max(0,clock-was);was=clock;
+  key.position.copy(camera.position);key.position.y+=1;
+  if(dt>0&&H){
+    const v=Math.hypot(hero.position.x-hx,hero.position.z-hz)/dt;
+    if(mode=='dead')anim(H,'Death_A',{once:true});
+    else if(P.roll>0)anim(H,'Dodge_Forward',{once:true,len:.55});
+    else if(charge>=0||aim)anim(H,'2H_Ranged_Aiming');
+    else anim(H,v>3?'Running_A':v>.3?'Walking_A':'Idle');
+    bow.visible=P.roll<=0&&mode!='dead';H.mix.update(dt);
+  }
+  if(dt>0&&K){
+    const v=Math.hypot(boss.position.x-bx,boss.position.z-bz)/dt,s2=B.s+B.atk+B.step;
+    if(s2!=state){state=s2;seq++}
+    if(mode=='win')anim(K,'Death_A',{once:true});
+    else if(B.s=='wind')anim(K,B.atk=='wave'||B.step==2?'2H_Melee_Attack_Chop':'2H_Melee_Attack_Slice',{once:true,id:seq,len:B.full,at:.4});
+    else if(B.s=='leap')anim(K,'2H_Melee_Attack_Chop',{once:true,len:1.2,at:.6});
+    else if(B.s=='rain')anim(K,'Spellcast_Raise',{once:true,len:1});
+    else if(B.s=='stagger')anim(K,'Hit_B',{once:true});
+    else if(B.s=='idle')anim(K,v>.3?'Walking_A':'2H_Melee_Idle');
+    else if(B.s=='strike'&&B.atk=='dash')anim(K,'Running_A');
+    K.mix.update(dt);
+    const heat=B.s=='wind'?1-B.t/B.full:0;
+    K.blade.forEach(m=>m.emissive.setRGB(heat*1.6,heat*.45,0));
+    if(K.head){boss.updateMatrixWorld();head.position.copy(boss.worldToLocal(K.head.getWorldPosition(V())));head.position.y+=.45}
+  }
+  hx=hero.position.x;hz=hero.position.z;bx=boss.position.x;bz=boss.position.z;
+  (before||raw)(s,c);
+};
 </script>
 </body>
 </html>
