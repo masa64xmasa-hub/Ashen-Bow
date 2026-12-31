@@ -762,7 +762,7 @@ rags(body,.23,.38,-.05,.55,hood,.8);rags(boss,.66,.95,1.5,.95,cloth,.7);
 <script>
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版11　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版12　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
 function fbx(file,ok){report(file,'読込中');new THREE.FBXLoader().load(file,g=>{report(file,'OK');ok(g)},undefined,()=>report(file,'なし'))}
 function setup(name,parent,height,anims,ready){
@@ -835,24 +835,29 @@ window.post=(s,c)=>{
     if(mode=='win'){if(K.clips.death)play_(K,'death')}
     else if(B.s=='wind'&&B.atk=='dash'){K.last=null;loop('idle',1);boss.rotation.x=.35}
     else if(B.s=='wind'){
-      const n=B.atk=='wave'||B.step==2?'attack2':'attack1',back=B.atk=='combo'&&B.step==1;
+      const slam=B.atk=='wave'||B.step==2,jmp=slam&&!!K.clips.jump,n=jmp?'jump':slam?'attack2':'attack1',back=B.atk=='combo'&&B.step==1;
       let e=clamp((1-B.t/B.full)*1.35,0,1);e=e*e*(3-2*e);
-      pose(n,back?.66:.45*e);K.last={n,back};
+      pose(n,jmp?.15+.27*e:back?.66:.45*e);K.last={n,back,kind:jmp?'slam':'cut'};
     }else if(B.s=='strike'&&B.atk=='dash'){K.last=null;loop(K.clips.run?'run':'walk',K.clips.run?1.8:2);boss.rotation.x=.35}
     else if(B.s=='strike'&&K.last){
-      const q=clamp(1-B.t/.22,0,1);
-      pose(K.last.n,K.last.back?.66-.26*clamp(q/.6,0,1):q<.41?.45+.1*q/.41:.55+.11*(q-.41)/.59);
+      const q=clamp(1-B.t/.22,0,1),l=K.last;
+      pose(l.n,l.kind=='slam'?(q<.41?.42+.13*q/.41:.55+.05*(q-.41)/.59):l.back?.66-.26*clamp(q/.6,0,1):q<.41?.45+.1*q/.41:.55+.11*(q-.41)/.59);
     }else if(B.s=='leap'){
-      const k=clamp(1-B.t/1.2,0,1),n=K.clips.jump?'jump':'attack2';K.last={n,back:false};
-      pose(n,k<.85?.45*clamp(k*1.8,0,1):.45+.1*(k-.85)/.15);
+      const k=clamp(1-B.t/1.2,0,1),n=K.clips.jump?'jump':'attack2';K.last={n,back:false,kind:'leap'};
+      pose(n,.15+.4*k);
+    }else if(B.s=='rain'){
+      const q=clamp(1-B.t/1.6,0,1);K.last={n:'cast',kind:'cast'};
+      pose('cast',q<.55?.25*clamp(q*2.5,0,1):q<.69?.4+.12*(q-.55)/.14:.55);
+    }else if(B.s=='stagger'){
+      const q=clamp(1-B.t/2,0,1);K.last=null;
+      if(K.clips.hit){pose('hit',q<.2?2*q:q<.7?.4+.1*(q-.2):.45+1.83*(q-.7));boss.rotation.x=0}else loop('idle',1);
     }else if(B.s=='recover'&&K.last){
       if(K.recKey!=n_){K.recKey=n_;K.rec=B.t}
-      const r=clamp((K.rec-B.t)/(K.rec*.7),0,1);
-      pose(K.last.n,K.last.back?.4*(1-r):(K.last.n==(K.clips.jump&&'jump')?.55:.66)+.34*r);
+      const r=clamp((K.rec-B.t)/(K.rec*.7),0,1),l=K.last;
+      pose(l.n,l.kind=='cast'?.55+.45*r:l.kind=='slam'?.6+.04*r:l.kind=='leap'?.55+.07*r:l.back?.4*(1-r):.66+.34*r);
     }else{
       K.last=null;
-      if(B.s=='rain')loop('cast',1);else if(B.s=='stagger')loop('hit',1);
-      else if(B.s=='idle'&&v>.3)loop('walk',clamp(v/2.68,.6,1.6));else loop('idle',1);
+      if(B.s=='idle'&&v>.3)loop('walk',clamp(v/2.68,.6,1.6));else loop('idle',1);
     }
     K.mix.update(dt);boss.updateMatrixWorld(true);
     const heat=B.s=='wind'?1-B.t/B.full:0;K.mats.forEach(m=>m.emissive&&m.emissive.setRGB(heat*.45,heat*.05,0));
