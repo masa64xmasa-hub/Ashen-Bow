@@ -174,7 +174,7 @@ function bossAt(p){
   if(p.y>0&&p.y<3&&Math.hypot(p.x-boss.position.x,p.z-boss.position.z)<.9)return'body';
   return null;
 }
-const blocked=p=>p.y<0||pillars.some(c=>p.y<c.h&&Math.hypot(p.x-c.x,p.z-c.z)<c.r-.1);
+let blocked=p=>p.y<0||pillars.some(c=>p.y<c.h&&Math.hypot(p.x-c.x,p.z-c.z)<c.r-.1);
 function shoot(){
   const c=charge;charge=-1;
   if(c<.15||P.ammo[P.type]<=0)return;
