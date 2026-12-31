@@ -762,7 +762,7 @@ rags(body,.23,.38,-.05,.55,hood,.8);rags(boss,.66,.95,1.5,.95,cloth,.7);
 <script>
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版9　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版10　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
 function fbx(file,ok){report(file,'読込中');new THREE.FBXLoader().load(file,g=>{report(file,'OK');ok(g)},undefined,()=>report(file,'なし'))}
 function setup(name,parent,height,anims,ready){
@@ -830,9 +830,10 @@ window.post=(s,c)=>{
   if(dt>0&&K){
     const v=Math.hypot(boss.position.x-bx_,boss.position.z-bz_)/dt,k=B.s+B.atk+B.step;if(k!=key_){key_=k;n_++}
     if(mode=='win')play_(K,'death');
+    else if(B.s=='wind'&&B.atk=='dash'){play_(K,'idle');boss.rotation.x=.35}
     else if(B.s=='wind'||B.s=='strike'&&B.atk=='combo'){if(B.s=='wind')play_(K,B.atk=='wave'||B.step==2?'attack2':'attack1',B.full+.45,n_)}
     else if(B.s=='leap')play_(K,'jump',1.3);else if(B.s=='rain')play_(K,'cast',1.6);else if(B.s=='stagger')play_(K,'hit',1,n_);
-    else if(B.s=='strike'&&B.atk=='dash')play_(K,'run');
+    else if(B.s=='strike'&&B.atk=='dash'){play_(K,K.clips.run?'run':'walk');boss.rotation.x=.35}
     else if(B.s!='recover'&&B.s!='strike')play_(K,v>.3?'walk':'idle');
     K.mix.update(dt);boss.updateMatrixWorld(true);
     const heat=B.s=='wind'?1-B.t/B.full:0;K.mats.forEach(m=>m.emissive&&m.emissive.setRGB(heat*.45,heat*.05,0));
