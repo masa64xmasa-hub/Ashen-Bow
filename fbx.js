@@ -1,11 +1,11 @@
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版16　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版17　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
-function fbx(file,ok){report(file,'読込中');new THREE.FBXLoader().load(file,g=>{report(file,'OK');ok(g)},undefined,()=>report(file,'なし'))}
+function fbx(file,ok,fail){report(file,'読込中');new THREE.FBXLoader().load(file,g=>{report(file,'OK');ok(g)},undefined,()=>{report(file,'なし');fail&&fail()})}
 function setup(name,parent,height,anims,ready){
   if(!THREE.FBXLoader)return;
-  fbx(name+'.fbx',m=>{
+  const build=m=>{
     const u={m,mix:new THREE.AnimationMixer(m),clips:{},cur:'',mats:[],bone:{},sword:false};
     let lo=1e9,hi=-1e9;m.updateMatrixWorld(true);
     m.traverse(o=>{
@@ -13,7 +13,7 @@ function setup(name,parent,height,anims,ready){
       if(/sword/i.test(o.name)&&o.isMesh)u.sword=true;
       if(/shield/i.test(o.name)&&o.isMesh)o.visible=false;
       if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;
-        [].concat(o.material).forEach(x=>{if(x.map)x.map.encoding=THREE.sRGBEncoding;x.color.multiplyScalar(.55);if(x.shininess!==undefined)x.shininess=20;x.needsUpdate=true;u.mats.push(x)})}
+        [].concat(o.material).forEach(x=>{if(x.map)x.map.encoding=THREE.sRGBEncoding;x.color.multiplyScalar(name=='archer'?.85:.55);if(x.shininess!==undefined)x.shininess=20;x.needsUpdate=true;u.mats.push(x)})}
     });
     if(!(hi>lo)){const b=new THREE.Box3().setFromObject(m);lo=b.min.y;hi=b.max.y}
     const s=height/(hi-lo);m.scale.multiplyScalar(s);m.position.y=-lo*s;
@@ -35,7 +35,8 @@ function setup(name,parent,height,anims,ready){
       const c=new THREE.AnimationClip(a,-1,tracks);
       u.clips[a]=c;if(a=='idle'){play_(u,'idle');u.mix.update(.1)}
     }));
-  });
+  };
+  fbx(name+'.fbx',build,()=>fbx(name+'_idle.fbx',build));
 }
 function play_(u,name,len,id=''){
   if(!u.clips[name]){name='idle';len=0;id=''}
@@ -59,8 +60,12 @@ window.post=(s,c)=>{
   if(dt>0&&H){
     const v=Math.hypot(hero.position.x-hx_,hero.position.z-hz_)/dt;
     if(arrows.length>ammo_)H.shot=.35;H.shot=(H.shot||0)-dt;
-    if(mode=='dead')play_(H,'death');else if(P.roll>0)play_(H,'roll',.55);else if(H.shot>0)play_(H,'shoot',.35);
-    else if(charge>=0||aim)play_(H,'aim');else play_(H,v>.5?'run':'idle');
+    const pose=(n,f)=>{play_(H,n,1,'m');if(H.act){H.act.timeScale=0;H.act.time=clamp(f,0,.999)*H.act.getClip().duration}};
+    if(mode=='dead'){play_(H,'death');if(H.act)H.act.timeScale=1.4}
+    else if(P.roll>0)pose('roll',.1+.85*(1-P.roll/.55));
+    else if(H.shot>0)pose('shoot',1-H.shot/.35);
+    else if(charge>=0||aim)pose('aim',.9*Math.max(0,charge));
+    else{play_(H,v>.5?'run':'idle');if(H.act)H.act.timeScale=v>.5?clamp(v/5,.6,1.3):1}
     H.mix.update(dt);
     const hand=H.bone.LeftHand;if(hand){hero.updateMatrixWorld(true);bow.position.copy(body.worldToLocal(hand.getWorldPosition(V())))}
     bow.visible=P.roll<=0&&mode!='dead';
@@ -70,7 +75,7 @@ window.post=(s,c)=>{
     /* 剣の振り：解析した動き（振りかぶり0.45、命中0.55、振り終わり0.66）を当たり判定の時刻に合わせる */
     const pose=(n,f)=>{play_(K,n,1,'m');if(K.act){K.act.timeScale=0;K.act.time=clamp(f,0,.999)*K.act.getClip().duration}};
     const loop=(n,rate)=>{play_(K,n);if(K.act)K.act.timeScale=rate};
-    if(mode=='win'){if(K.clips.death)play_(K,'death')}
+    if(mode=='win'||B.hp<=0){if(K.clips.death)play_(K,'death')}
     else if(B.s=='wind'&&B.atk=='dash'){K.last=null;loop('idle',1);boss.rotation.x=.35}
     else if(B.s=='wind'){
       const slam=B.atk=='wave'||B.step==2,jmp=slam&&!!K.clips.jump,n=jmp?'jump':slam?'attack2':'attack1',back=B.atk=='combo'&&B.step==1;

@@ -68,7 +68,7 @@ const worldReset=reset;reset=()=>{worldReset();fight=false;gate.visible=false;he
 const playerW=updatePlayer;updatePlayer=dt=>{
   const prev=hero.position.clone();playerW(dt);
   moved+=prev.distanceTo(hero.position);turned+=Math.abs(yaw-lastYaw);lastYaw=yaw;
-  if(!fight&&mode=='play'&&Math.hypot(hero.position.x,hero.position.z)<18.5){fight=true;gate.visible=true;B.t=1.8;sfx.bell(130);say('灰の騎士・ヴァルガス')}
+  if(!fight&&!save.clear&&mode=='play'&&Math.hypot(hero.position.x,hero.position.z)<18.5){fight=true;gate.visible=true;B.t=1.8;sfx.bell(130);say('灰の騎士・ヴァルガス')}
   lesson();
   $('pray').style.display=mode=='play'&&!fight&&hero.position.distanceTo(V(0,0,30))<3.2?'block':'none';
   if(mode=='win'&&!save.clear){save.clear=true;store()}
@@ -86,4 +86,3 @@ window.post=(s,c)=>{
 const fresh=document.createElement('button');fresh.id='fresh';fresh.textContent='記録を消して最初から';$('menu').append(fresh);
 fresh.onclick=()=>{save={};store();reset();play()};
 reset();mode='title';
-$('start').disabled=false;
