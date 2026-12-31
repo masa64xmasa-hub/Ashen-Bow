@@ -46,11 +46,21 @@ const postT=window.post;window.post=(s,c)=>{
   postT(s,c);
   list.forEach((o,i)=>o.position.y=old[i]);c.position.y=cy;
 };
-/* 高低差があっても狙った相手に届くように */
+/* 矢は起伏に沿わず、まっすぐ飛ぶ（高さは地面からの差で管理しているので毎回打ち消す） */
+const gy=p=>footH(p.x,p.z);
+const shotsT=updateShots;updateShots=dt=>{
+  arrows.forEach(a=>{if(a.h===undefined)a.h=gy(a.o.position)});
+  shotsT(dt);
+  arrows.forEach(a=>{const h=gy(a.o.position);a.o.position.y+=a.h-h;a.h=h});
+};
+/* 照準：画面の中心にある地点を、起伏を含めて探して狙う */
 const shootT=shoot;shoot=()=>{
-  const d=look().setY(0).normalize(),me=footH(hero.position.x,hero.position.z);let dist=14,best=.2;
-  [...foes.filter(f=>f.s!='dead').map(f=>f.g.position),...(fight?[boss.position]:[])].forEach(t=>{const v=t.clone().sub(hero.position).setY(0),a=v.angleTo(d);if(a<best&&v.length()<60){best=a;dist=v.length()}});
-  const keep=pitch;pitch-=Math.atan2(footH(hero.position.x+d.x*dist,hero.position.z+d.z*dist)-me,dist);shootT();pitch=keep;
+  const n=arrows.length;shootT();if(arrows.length<=n)return;
+  const a=arrows[n],o=a.o.position,me=gy(hero.position),rd=look(),eye=camera.position.clone();eye.y+=me;
+  const w=V(),f=V();
+  for(let d=eye.distanceTo(hero.position.clone().setY(me));d<70;d+=.2){w.copy(eye).addScaledVector(rd,d);f.copy(w);f.y-=gy(w);if(bossAt(f)||blocked(f))break}
+  const from=o.clone();from.y+=me;o.y=from.y-gy(o);a.h=gy(o);
+  a.v.copy(w.sub(from).normalize().multiplyScalar(a.v.length()));a.o.lookAt(o.clone().add(a.v));
 };
 /* ホーム画面版で下が切れないように */
 if(navigator.standalone){const st=document.createElement('style');st.textContent='html,body{height:100vh!important}';document.head.append(st);dispatchEvent(new Event('resize'))}
