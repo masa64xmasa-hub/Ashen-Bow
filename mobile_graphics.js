@@ -3,7 +3,7 @@ const mobile=matchMedia('(pointer:coarse)').matches,pad=$('touch'),ptr={};
 if(mobile){
   document.body.classList.add('m');
   $('menu').children[1].innerHTML='左スティック：移動　画面ドラッグ：視点<br>射：長押しで引き絞り、ドラッグで照準、離して射る<br>狙：ズーム切替　矢：矢の切替　瓶：回復<br>横向き推奨';
-  lock=()=>{try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+  lock=()=>{if(/iP(ad|hone|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))return;try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 }
 const tap=code=>{dispatchEvent(new KeyboardEvent('keydown',{code}));setTimeout(()=>keys[code]=false,60)};
 function stick(x,y){
