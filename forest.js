@@ -95,9 +95,8 @@ const playerF=updatePlayer;updatePlayer=dt=>{
   if(save.clear){$('tut').style.display='none';if(mode=='play'&&hero.position.distanceTo(V(0,0,-38))<3.2)$('pray').style.display='block'}
 };
 const postF=window.post;window.post=(s,c)=>{
-  const z=hero.position.z,green=z<-28;scene.fog.color.set(green?0x101c1a:0x171722);scene.background.copy(scene.fog.color);scene.fog.density=green?.034:.024;sky.visible=z>-28;
-  if(z>51)c.position.y=Math.min(c.position.y,7);
+  const z=hero.position.z,k=clamp((-z-8)/45,0,1);scene.fog.color.set(0x1d1f2c).lerp(new THREE.Color(0x14221f),k);scene.background.copy(scene.fog.color);scene.fog.density=lerp(.018,.026,k);
+  if(z>51&&z<85&&Math.abs(hero.position.x)<10)c.position.y=Math.min(c.position.y,7);
   postF(s,c);
 };
 reset();mode='title';
-$('start').disabled=false;

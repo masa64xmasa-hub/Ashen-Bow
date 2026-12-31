@@ -77,7 +77,7 @@ const playerW=updatePlayer;updatePlayer=dt=>{
 scene.add(moon.target);
 const worldPost=window.post;
 window.post=(s,c)=>{
-  const h=hero.position;if(h.z>23){const w=h.z>51?9:4.2;c.position.x=clamp(c.position.x,-w,w);c.position.z=Math.min(c.position.z,84)}
+  const h=hero.position;if(h.z>51&&h.z<85&&Math.abs(h.x)<10){c.position.x=clamp(c.position.x,-9,9);c.position.z=Math.min(c.position.z,84)}
   sky.position.set(c.position.x,0,c.position.z);moon.target.position.copy(h);moon.position.set(h.x-14,26,h.z+10);
   $('boss').style.display=fight?'block':'none';fire.scale.y=1+Math.random()*.25;fireL.intensity=(save.check?2:1.2)+Math.random()*.3;
   if(paused){$('pray').style.display='none';$('tut').style.display='none'}
