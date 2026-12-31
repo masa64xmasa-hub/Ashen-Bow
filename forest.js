@@ -3,7 +3,6 @@ function vault(z,d,t,m){const s=new THREE.Shape();s.moveTo(-10.6,7.4);s.quadrati
   const o=mesh(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),m,scene,0,0,z);o.castShadow=false;return o}
 vault(50.6,35,.5,stone);for(let z=54;z<=82;z+=4)vault(z,.45,1.1,wood);
 [50.7,84.9].forEach(z=>plate([[-10.4,0],[10.4,0],[8,4],[0,6.5],[-8,4]],.3,stone,scene,0,7.3,z).castShadow=false);
-for(let z=56;z<=80;z+=8){[-1,1].forEach(s=>{const b=mesh(new THREE.PlaneGeometry(2,10),new THREE.MeshBasicMaterial({color:0x8fa0d0,transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),scene,s*6.5,3.6,z);b.rotation.z=s*.75;b.castShadow=b.receiveShadow=false})}
 /* ===== 北の門と森 ===== */
 scene.children.forEach(o=>{if(o.isMesh&&o.position.z<-19&&Math.hypot(o.position.x,o.position.z+22.6)<5&&o.geometry.type!='CircleGeometry')o.visible=false});
 const north=gate.clone();north.position.z=-21.5;scene.add(north);
