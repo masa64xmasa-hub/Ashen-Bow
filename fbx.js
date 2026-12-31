@@ -1,6 +1,6 @@
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版17　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版18　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
 function fbx(file,ok,fail){report(file,'読込中');new THREE.FBXLoader().load(file,g=>{report(file,'OK');ok(g)},undefined,()=>{report(file,'なし');fail&&fail()})}
 function setup(name,parent,height,anims,ready){
@@ -79,8 +79,8 @@ window.post=(s,c)=>{
     else if(B.s=='wind'&&B.atk=='dash'){K.last=null;loop('idle',1);boss.rotation.x=.35}
     else if(B.s=='wind'){
       const slam=B.atk=='wave'||B.step==2,jmp=slam&&!!K.clips.jump,n=jmp?'jump':slam?'attack2':'attack1',back=B.atk=='combo'&&B.step==1;
-      let e=clamp((1-B.t/B.full)*1.35,0,1);e=e*e*(3-2*e);
-      pose(n,jmp?.15+.27*e:back?.66:.45*e);K.last={n,back,kind:jmp?'slam':'cut'};
+      let e=clamp((1-B.t/B.full)*1.08,0,1);e=e*e*(3-2*e);
+      pose(n,jmp?.15+.27*e:back?.66+.06*Math.sin(e*Math.PI):.45*e);K.last={n,back,kind:jmp?'slam':'cut'};
     }else if(B.s=='strike'&&B.atk=='dash'){K.last=null;loop(K.clips.run?'run':'walk',K.clips.run?1.8:2);boss.rotation.x=.35}
     else if(B.s=='strike'&&K.last){
       const q=clamp(1-B.t/.22,0,1),l=K.last;
@@ -96,7 +96,7 @@ window.post=(s,c)=>{
       if(K.clips.hit){pose('hit',q<.2?2*q:q<.7?.4+.1*(q-.2):.45+1.83*(q-.7));boss.rotation.x=0}else loop('idle',1);
     }else if(B.s=='recover'&&K.last){
       if(K.recKey!=n_){K.recKey=n_;K.rec=B.t}
-      const r=clamp((K.rec-B.t)/(K.rec*.7),0,1),l=K.last;
+      const r=clamp((K.rec-B.t)/K.rec,0,1),l=K.last;
       pose(l.n,l.kind=='cast'?.55+.45*r:l.kind=='slam'?.6+.04*r:l.kind=='leap'?.55+.07*r:l.back?.4*(1-r):.66+.34*r);
     }else{
       K.last=null;

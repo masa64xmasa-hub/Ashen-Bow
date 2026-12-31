@@ -268,9 +268,9 @@ function updateBoss(dt){
       if(B.atk=='combo'&&B.step==0&&d<7)wind('combo',.5,1);
       else if(B.atk=='combo'&&B.step==1&&d<7)wind('combo',.95,2);
       else if(B.atk=='dash'&&B.rage&&d<5)wind('combo',.55,0);
-      else{B.s='recover';B.t=B.rage?.7:1.2}
+      else{B.s='recover';B.t=B.rage?.3:.55}
     }
-  }else if(B.s=='recover'){ax=.8;if(B.t<=0)rest(.5)}
+  }else if(B.s=='recover'){ax=.8;if(B.t<=0)rest(.05)}
   else{ax=1.4;if(B.t<=0)rest(.3)}
   arm.rotation.x=lerp(arm.rotation.x,ax,Math.min(1,rate*dt));arm.rotation.y=lerp(arm.rotation.y,ay,Math.min(1,rate*dt));
   boss.rotation.x=lerp(boss.rotation.x,B.s=='stagger'?.45:0,Math.min(1,6*dt));

@@ -121,8 +121,8 @@ const o_boss=updateBoss;updateBoss=dt=>{
     if(B.s=='leap'){
       const k=clamp(1-B.t/1.2,0,1);boss.position.lerpVectors(B.from,B.to,k);boss.position.y=Math.sin(k*Math.PI)*6;arm.rotation.x=k<.7?-2.1:.7;
       boss.rotation.y=Math.atan2(B.to.x-B.from.x,B.to.z-B.from.z)||0;
-      if(B.t<=0){boss.position.y=0;sfx.slam();shake=.8;spark(boss.position.clone().setY(.2),0xff7a30,60,10);if(hero.position.distanceTo(boss.position)<4)hurt(34);B.s='recover';B.t=1.3}
-    }else{arm.rotation.x=lerp(arm.rotation.x,-2.4,dt*6);if(B.t<=0){B.s='recover';B.t=.8}}
+      if(B.t<=0){boss.position.y=0;sfx.slam();shake=.8;spark(boss.position.clone().setY(.2),0xff7a30,60,10);if(hero.position.distanceTo(boss.position)<4)hurt(34);B.s='recover';B.t=.7}
+    }else{arm.rotation.x=lerp(arm.rotation.x,-2.4,dt*6);if(B.t<=0){B.s='recover';B.t=.4}}
   }else{if(B.s!='leap')boss.position.y=0;o_boss(dt)}
   const v=Math.hypot(boss.position.x-prev.x,boss.position.z-prev.z)/Math.max(dt,.001);
   walk(bl,clock*(B.rage?7:5),Math.min(.55,v*.18));flutter(bcape,clock,Math.min(6,v));
