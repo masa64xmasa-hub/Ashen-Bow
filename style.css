@@ -1,0 +1,47 @@
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+html,body{height:100%;overflow:hidden;background:#07070a;color:#d8d0bf;font-family:"Yu Mincho","Hiragino Mincho ProN",serif}
+canvas{display:block}
+.a{position:fixed;pointer-events:none}
+#boss{left:50%;top:26px;transform:translateX(-50%);width:min(760px,86vw)}
+#boss b{display:block;font-weight:400;font-size:19px;letter-spacing:.12em;margin-bottom:6px;text-shadow:0 2px 4px #000}
+.bar{position:relative;height:11px;background:#000b;border:1px solid #6d5a32;box-shadow:0 0 8px #000}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:100%}
+.bar .lag{background:#c9a04e;transition:width .8s .4s}
+.red{background:linear-gradient(#a8232a,#4e0a0e)}
+.grn{background:linear-gradient(#5f8a55,#2a4526)}
+#me{left:28px;bottom:26px;width:min(320px,45vw)}
+#me .bar{margin-top:7px}
+#items{right:28px;bottom:26px;display:flex;gap:8px}
+.slot{width:66px;height:76px;border:1px solid #5a4a2b;background:#0a090bd0;text-align:center;font-size:12px;padding-top:6px}
+.slot span{display:block;font-size:24px;line-height:30px}
+.slot.on{border-color:#e8c16a;box-shadow:0 0 14px #c9962f88 inset}
+#cross{left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;-webkit-mask:radial-gradient(circle,#0000 17px,#000 18px);mask:radial-gradient(circle,#0000 17px,#000 18px)}
+#dot{left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#f3e3b5;border-radius:50%}
+#hurt{inset:0;box-shadow:0 0 180px 60px #7a0008 inset;opacity:0}
+#big{left:0;right:0;top:40%;text-align:center;font-size:clamp(40px,9vw,100px);letter-spacing:.18em;padding:18px 0;background:linear-gradient(#0000,#000d,#0000);opacity:0;transition:opacity 1.6s}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#050508cc;text-align:center;line-height:2;padding:20px}
+#menu h1{font-weight:400;font-size:52px;letter-spacing:.3em;color:#cfae66}
+button{font:inherit;font-size:20px;padding:10px 48px;background:#140c0d;color:#e8d29a;border:1px solid #8a6f36;cursor:pointer}
+button:hover,button:focus-visible{background:#3a1013}
+#retry{position:fixed;left:50%;top:64%;transform:translateX(-50%);display:none}
+#touch{position:fixed;inset:0;touch-action:none;display:none;font-family:serif}
+#touch div{position:absolute;border-radius:50%;border:1px solid #c9a45a88;background:#0b090c77;display:flex;align-items:center;justify-content:center;color:#eadbb0;-webkit-user-select:none}
+#stick{width:120px;height:120px;left:calc(28px + env(safe-area-inset-left));bottom:28px}
+#touch #knob{width:52px;height:52px;left:33px;top:33px;background:#c9a45a55;pointer-events:none}
+.tb{width:62px;height:62px;font-size:17px}
+body.m #menu{overflow:auto;font-size:14px;gap:8px}
+body.m #menu h1{font-size:34px}
+body.m #boss{top:8px;width:56vw}
+body.m #boss b{font-size:13px}
+body.m #me{left:10px;top:46px;bottom:auto;width:30vw}
+body.m #items{right:8px;top:46px;bottom:auto;gap:3px}
+body.m .slot{width:44px;height:48px;font-size:8px;padding:0}
+body.m .slot span{font-size:17px;line-height:24px}
+@media(orientation:portrait){body.m #boss{width:90vw}body.m #me{top:52px;width:44vw}body.m #items{top:90px}}
+#fg{position:fixed;left:28px;bottom:14px;width:200px;height:5px;background:#000a;pointer-events:none}#fg i{display:block;height:100%;background:#e8c16a}
+.dm{position:fixed;pointer-events:none;font-size:22px;text-shadow:0 1px 3px #000;animation:dm .8s forwards}@keyframes dm{to{transform:translateY(-44px);opacity:0}}
+#note{position:fixed;left:0;right:0;top:23%;text-align:center;font-size:20px;pointer-events:none;color:#ffe2a0;text-shadow:0 0 8px #000}
+body.m #fg{left:10px;top:76px;bottom:auto;width:30vw}@media(orientation:portrait){body.m #fg{top:84px;width:44vw}}
+body.m #me{top:74px}body.m #fg{top:104px}@media(orientation:portrait){body.m #me{top:80px}body.m #fg{top:110px}}
+#tut{position:fixed;left:50%;top:21%;transform:translateX(-50%);max-width:80vw;padding:8px 22px;background:#000a;border-block:1px solid #8a6f36;pointer-events:none;text-align:center;line-height:1.7;display:none}
+#pray{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);display:none;z-index:5}#fresh{font-size:14px;padding:4px 18px}
