@@ -213,7 +213,7 @@ function finish(m){
   mode=m;charge=-1;aim=false;
   const b=$('big');b.textContent=m=='win'?'ENEMY FELLED':'YOU DIED';b.style.color=m=='win'?'#e8c16a':'#a3121a';b.style.opacity=1;
   sfx.bell(m=='win'?262:98);
-  setTimeout(()=>{if(mode==m){$('retry').style.display='block';document.exitPointerLock()}},1800);
+  setTimeout(()=>{if(mode==m){$('retry').style.display='block';document.exitPointerLock&&document.exitPointerLock()}},1800);
 }
 /* ===== ボスAI ===== */
 function wind(atk,time,step=0){B.s='wind';B.atk=atk;B.t=B.full=time*(B.rage?.8:1);B.step=step;B.hit=false;sfx.tell()}

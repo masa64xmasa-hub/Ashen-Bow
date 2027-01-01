@@ -19,6 +19,8 @@ const resetW=reset;reset=()=>{stuck.forEach(unstick);stuck=[];resetW()};
 /* ===== weapons フォルダの武器モデルを使う（.glb か .fbx） ===== */
 const gear={};
 function fitModel(m,axis,len,center){
+  /* 鞘は大きさの計算に入らないように取り除く */
+  const extra=[];m.traverse(o=>{if(/scabbard|sheath|saya/i.test(o.name+' '+[].concat(o.material||[]).map(x=>x.name).join(' ')))extra.push(o)});extra.forEach(o=>o.parent&&o.parent.remove(o));
   const size=new THREE.Box3().setFromObject(m).getSize(V()),long=size.x>size.y&&size.x>size.z?V(1,0,0):size.y>size.z?V(0,1,0):V(0,0,1);
   const turn=new THREE.Group();turn.add(m);turn.quaternion.setFromUnitVectors(long,axis);
   turn.scale.setScalar(len/Math.max(size.x,size.y,size.z));

@@ -55,9 +55,11 @@ const playerL=updatePlayer;updatePlayer=dt=>{
   playerL(dt);const h=hero.position;
   if(mode=='play'&&Math.abs(h.x-riverX(h.z))<5&&Math.abs(h.z-40)>3){const k=Math.hypot(h.x-(updatePlayer.x??h.x),h.z-(updatePlayer.z??h.z));if(k<1){h.x=lerp(h.x,updatePlayer.x??h.x,.45);h.z=lerp(h.z,updatePlayer.z??h.z,.45)}}
   updatePlayer.x=h.x;updatePlayer.z=h.z;
+  /* 篝火に触れた瞬間だけ、倒したオークが復活する（離れて近づき直すと再び発動） */
+  const touch=[[0,30],[0,-38]].some(([bx,bz])=>Math.hypot(h.x-bx,h.z-bz)<2.4);
+  if(mode=='play'&&touch&&!updatePlayer.touch&&foes.some(f=>f.s=='dead')){spawn();foes.forEach(f=>f.rise=1);say('篝火が揺れ、亡者が目を覚ました');sfx.tell()}
+  updatePlayer.touch=touch;
   foes.forEach(f=>{
-    if(f.s=='dead'){f.gone=(f.gone||0)+dt;
-      if(f.gone>12&&h.distanceTo(f.home)>16){f.gone=0;f.hp=90;f.s='idle';f.cur='';f.rise=1;f.g.position.copy(f.home);if(f.plain)f.plain.rotation.x=0;if(h.distanceTo(f.home)<48)spark(f.home.clone().setY(.3),0x4a7a30,30,3,2,1)}}
     if(f.rise>0){f.rise-=dt;f.g.position.y=-2.2*Math.max(0,f.rise);f.s='idle'}
     if(f.plain&&f.g.visible&&f.s!='dead'){walk(f.legs,clock*7,f.s=='chase'?.55:0);f.arm.rotation.x=lerp(f.arm.rotation.x,f.s=='wind'?-2.4:f.s=='rec'&&f.t>.8?.5:0,Math.min(1,dt*(f.s=='rec'?20:6)))}
   });
