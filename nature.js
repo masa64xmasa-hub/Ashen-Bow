@@ -5,7 +5,7 @@ for(let i=pillars.length-1;i>=0;i--)if(pillars[i].h==7&&pillars[i].r==.55)pillar
 for(let i=0;i<20;i++)if(i!=5&&i!=15){const a=i/20*6.283;pillars.push({x:Math.cos(a)*22.6,z:Math.sin(a)*22.6,r:.8,h:6})}
 const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5;return s-Math.floor(s)};
 function vn(x,z){const i=Math.floor(x),j=Math.floor(z);let a=x-i,b=z-j;a*=a*(3-2*a);b*=b*(3-2*b);return lerp(lerp(hash(i,j),hash(i+1,j),a),lerp(hash(i,j+1),hash(i+1,j+1),a),b)}
-const paved=(x,z)=>Math.max(Math.min(30-Math.abs(x+150),30-Math.abs(z-40)),23-Math.hypot(x,z),Math.min(3.5-Math.abs(x),z-18,52-z),Math.min(11-Math.abs(x),z-49,86-z));
+const paved=(x,z)=>Math.max(Math.min(52-Math.abs(x+160),65-Math.abs(z-40)),23-Math.hypot(x,z),Math.min(3.5-Math.abs(x),z-18,52-z),Math.min(11-Math.abs(x),z-49,86-z));
 const trail=(x,z)=>Math.min(z<-20?Math.abs(x-Math.sin(z*.08)*7):99,Math.abs(x)>5&&x>-120&&x<140?Math.abs(z-40):99);
 const riverX=z=>70+Math.sin(z*.04)*12;
 const soil=canvasTex(512,g=>{g.fillStyle='#8a8a78';g.fillRect(0,0,512,512);for(let i=0;i<9000;i++){g.strokeStyle=['#5d6248','#a9a98a','#6d5f4a','#4c4f3c','#b5ae98'][i%5];g.lineWidth=rnd(1,3);const x=rnd(0,512),y=rnd(0,512);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-7,7),y+rnd(-9,9));g.stroke()}});
@@ -32,7 +32,7 @@ const o=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniform
 vertexShader:`attribute vec3 off;uniform float time;uniform vec2 center;varying float vy,vr,vd;
 void main(){vec2 c=mod(off.xy-center+22.,44.)-22.+center;
 float pv=max(23.-length(c),max(min(3.5-abs(c.x),min(c.y-18.,52.-c.y)),min(11.-abs(c.x),min(c.y-49.,86.-c.y))));
-float tr=c.y<-20.?abs(c.x-sin(c.y*.08)*7.):99.;if(abs(c.x)>5.&&c.x>-120.&&c.x<140.)tr=min(tr,abs(c.y-40.));tr=min(tr,abs(c.x-70.-sin(c.y*.04)*12.)-4.5);pv=max(pv,min(30.-abs(c.x+150.),30.-abs(c.y-40.)));
+float tr=c.y<-20.?abs(c.x-sin(c.y*.08)*7.):99.;if(abs(c.x)>5.&&c.x>-120.&&c.x<140.)tr=min(tr,abs(c.y-40.));tr=min(tr,abs(c.x-70.-sin(c.y*.04)*12.)-4.5);pv=max(pv,min(52.-abs(c.x+160.),65.-abs(c.y-40.)));
 float s=(.5+off.z)*(1.-smoothstep(16.,22.,length(c-center)))*(1.-smoothstep(-2.,.5,pv))*smoothstep(1.5,4.,tr);
 float a=off.z*6.283;vec3 p=position;p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;p.y*=s;
 p.x+=sin(time*1.7+c.x*.35+c.y*.25)*.22*p.y*p.y;p.xz+=c;if(s<.02)p=vec3(0.,-9.,0.);
@@ -51,7 +51,7 @@ for(let i=0;i<6;i++)wood_.push(new THREE.CylinderGeometry(.03,.11,2.4,5).transla
 const cards=[];for(let i=0;i<15;i++){const y=rnd(3.6,7.8),r=rnd(.2,2.4)*(1.25-(y-3.6)/6),a=rnd(0,6.3);cards.push(new THREE.PlaneGeometry(2.4,2.4).rotateX(rnd(-1.2,1.2)).rotateY(rnd(0,6.3)).translate(Math.cos(a)*r,y,Math.sin(a)*r))}
 const woods=[];
 for(let i=0;i<9000&&woods.length<(mobile?340:950);i++){const north_=i%4>0,x=rnd(-218,218),z=north_?rnd(-220,-30):rnd(-25,130);
-  if(paved(x,z)>-7||trail(x,z)<5||Math.abs(x-riverX(z))<10||Math.hypot(x+150,z-40)<46||Math.hypot(x,z+38)<8||spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<4)||woods.some(t=>Math.hypot(t[0]-x,t[2]-z)<4.2))continue;
+  if(paved(x,z)>-7||trail(x,z)<5||Math.abs(x-riverX(z))<10||(Math.abs(x+160)<60&&Math.abs(z-40)<73)||Math.hypot(x,z+38)<8||spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<4)||woods.some(t=>Math.hypot(t[0]-x,t[2]-z)<4.2))continue;
   woods.push([x,0,z,rnd(.75,1.5),rnd(0,6)]);pillars.push({x,z,r:.45,h:6})}
 scatter(merge(wood_),bark,woods,true);
 scatter(merge(cards),new THREE.MeshStandardMaterial({map:leafTex,alphaTest:.45,side:THREE.DoubleSide,roughness:1,emissive:0x0a1208}),woods,false);

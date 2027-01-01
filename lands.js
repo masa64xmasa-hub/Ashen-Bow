@@ -11,19 +11,6 @@ float edge=smoothstep(0.,.18,u.x)*smoothstep(1.,.82,u.x);vec3 c=mix(vec3(.11,.17
 gl_FragColor=vec4(mix(c,fogColor,1.-exp(-fogDensity*fogDensity*d*d)),.55+.35*edge);}`})))}
 const bx=riverX(40);mesh(box(17,.14,6),stone,scene,bx,.08,40);
 [-3.1,3.1].forEach(o=>{mesh(box(17,.9,.4),stone,scene,bx,.55,40+o);walls.push([bx-8.5,bx+8.5,40+o-.2,40+o+.2]);[-8.5,8.5].forEach(a=>mesh(box(.7,1.8,.7),stone,scene,bx+a,.9,40+o))});
-/* ===== 西の城 ===== */
-function rampart(x0,x1,z0,z1){const w=x1-x0,d=z1-z0,long=w>d;mesh(box(w,7,d),stone,scene,(x0+x1)/2,3.5,(z0+z1)/2);walls.push([x0,x1,z0,z1]);
-  for(let i=1;i<(long?w:d);i+=2.6)mesh(box(long?1.3:w,1,long?d:1.3),stone,scene,long?x0+i:(x0+x1)/2,7.5,long?(z0+z1)/2:z0+i)}
-rampart(-180,-120,9,11);rampart(-180,-120,69,71);rampart(-181,-179,11,69);rampart(-121,-119,11,35);rampart(-121,-119,45,69);
-mesh(box(2.4,2.5,11),stone,scene,-120,6,40);
-const roof=lin(0x3a1418),flag=lin(0x7a1018,{side:THREE.DoubleSide});
-function tower(x,z,r,h){mesh(cyl(r,r*1.12,h,14),stone,scene,x,h/2,z);mesh(new THREE.ConeGeometry(r*1.3,r*1.7,14),roof,scene,x,h+r*.85,z);pillars.push({x,z,r:r*1.1,h});
-  for(let i=0;i<4;i++){const a=i*1.571;mesh(box(.4,1.2,.4),new THREE.MeshBasicMaterial({color:0xc8842c}),scene,x+Math.cos(a)*r,h*.7,z+Math.sin(a)*r)}}
-[[-180,10],[-180,70],[-120,10],[-120,70]].forEach(([x,z])=>tower(x,z,4,12));tower(-120,33,2.6,11);tower(-120,47,2.6,11);
-mesh(box(18,13,22),stone,scene,-166,6.5,40);walls.push([-175,-157,29,51]);[[-157,29],[-157,51]].forEach(([x,z])=>tower(x,z,3,19));tower(-170,40,5,24);
-mesh(box(.3,4.6,4),dark,scene,-156.9,2.3,40);[33,47].forEach(z=>mesh(new THREE.PlaneGeometry(2.4,5),flag,scene,-156.85,8,z).rotation.y=Math.PI/2);
-[[-118,36],[-118,44],[-150,40]].forEach(([x,z])=>{const s=glowSprite(0xff8a30,2,.9);s.position.set(x,3,z)});
-const hall=new THREE.PointLight(0xff8a40,1.3,30);hall.position.set(-148,6,40);scene.add(hall);
 /* ===== オーク（湧き続ける） ===== */
 const skin=lin(0x4f6a2c,{roughness:.8}),hide=lin(0x3b2616),tusk=lin(0xd9cfae);
 spots.push([-140,30],[-135,52],[-150,58],[-100,40],[105,35],[120,-10],[95,-60],[-70,-70],[60,-120],[-60,-150]);
