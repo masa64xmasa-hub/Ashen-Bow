@@ -13,29 +13,38 @@ const shotsW=updateShots;updateShots=dt=>{
     stuck.push({o,t:12});
   });
   stuck=stuck.filter(s=>{s.t-=dt;if(s.t<1)s.o.scale.setScalar(Math.max(.01,s.t));if(s.t<=0){unstick(s);return false}return true});
-  while(stuck.length>40)unstick(stuck.shift());
+  while(stuck.length>12)unstick(stuck.shift());
 };
 const resetW=reset;reset=()=>{stuck.forEach(unstick);stuck=[];resetW()};
 /* ===== weapons フォルダの武器モデルを使う（.glb か .fbx） ===== */
 const gear={};
-function fitModel(m,axis,len,center){
-  /* 鞘は大きさの計算に入らないように取り除く */
-  const extra=[];m.traverse(o=>{if(/scabbard|sheath|saya/i.test(o.name+' '+[].concat(o.material||[]).map(x=>x.name).join(' ')))extra.push(o)});extra.forEach(o=>o.parent&&o.parent.remove(o));
-  const size=new THREE.Box3().setFromObject(m).getSize(V()),long=size.x>size.y&&size.x>size.z?V(1,0,0):size.y>size.z?V(0,1,0):V(0,0,1);
-  const turn=new THREE.Group();turn.add(m);turn.quaternion.setFromUnitVectors(long,axis);
-  turn.scale.setScalar(len/Math.max(size.x,size.y,size.z));
-  turn.position.copy(center).sub(new THREE.Box3().setFromObject(turn).getCenter(V()));
-  m.traverse(o=>{if(o.isMesh){o.castShadow=true;[].concat(o.material).forEach(x=>{if(x.map)x.map.encoding=THREE.sRGBEncoding;if(x.metalness>.4)x.metalness=.35})}});
+function fit(name,m){
+  m.updateMatrixWorld(true);
+  if(name=='sword'){const drop=[];m.traverse(o=>{if(o.isMesh&&new THREE.Box3().setFromObject(o).min.x>.05)drop.push(o)});drop.forEach(o=>o.parent.remove(o))}
+  const b=new THREE.Box3().setFromObject(m),c=b.getCenter(V()),M=new THREE.Matrix4();let s;
+  /* 届いたモデルの形に合わせた向き・大きさ・握る位置 */
+  if(name=='bow'){s=1.3/(b.max.z-b.min.z);M.set(0,s,0,0, 0,0,s,0, s,0,0,.06, 0,0,0,1)}
+  else if(name=='arrow'){s=.95/(b.max.x-b.min.x);M.set(0,0,s,-c.z*s, 0,s,0,-c.y*s, -s,0,0,c.x*s, 0,0,0,1)}
+  else if(name=='sword'){s=2.8/(b.max.z-b.min.z);M.set(s,0,0,-c.x*s, 0,-s,0,c.y*s, 0,0,-s,(b.max.z-.21)*s, 0,0,0,1)}
+  else{s=1.4/(b.max.x-b.min.x);M.set(0,-s,0,(b.max.y-.12)*s, 0,0,-s,c.z*s, s,0,0,-(b.min.x+.15)*s, 0,0,0,1)}
+  const turn=new THREE.Group();turn.matrixAutoUpdate=false;turn.matrix.copy(M);turn.add(m);
+  m.traverse(o=>{if(o.isMesh){o.castShadow=name!='arrow';[].concat(o.material).forEach(x=>{if(x.metalness>.4)x.metalness=.35})}});
   const g=new THREE.Group();g.add(turn);return g;
 }
-function weapon(name,axis,len,center,use){
-  const done=m=>{report('weapons/'+name,'OK');gear[name]=fitModel(m,axis,len,center);use(gear[name])};
-  const tryFbx=()=>THREE.FBXLoader?new THREE.FBXLoader().load(`weapons/${name}.fbx`,done,undefined,()=>report('weapons/'+name,'なし')):report('weapons/'+name,'なし');
-  if(THREE.GLTFLoader)new THREE.GLTFLoader().load(`weapons/${name}.glb`,g=>done(g.scene),undefined,tryFbx);else tryFbx();
+function weapon(name,use){
+  const done=g=>{report('weapons/'+name,'OK');gear[name]=fit(name,g.scene);use(gear[name])};
+  new THREE.GLTFLoader().load(`weapons/${name}.glb`,done,undefined,()=>report('weapons/'+name,'なし'));
 }
-weapon('bow',V(0,1,0),1.3,V(0,0,0),g=>{bow.children.forEach(o=>{if(o.isMesh)o.visible=false});bow.add(g)});
-weapon('sword',V(0,0,1),3.6,V(0,0,1.35),g=>{sword.children.forEach(o=>o.visible=false);sword.add(g);arm.children.forEach(o=>{if(o!==sword&&actor.knight)o.visible=false})});
-weapon('axe',V(0,0,1),1.5,V(0,0,.5),()=>spawn());
-weapon('arrow',V(0,0,1),1.05,V(0,0,.05),()=>setType(P.type));
+weapon('bow',g=>{bow.children.forEach(o=>{if(o.isMesh)o.visible=false});bow.add(g)});
+weapon('sword',g=>{sword.children.forEach(o=>o.visible=false);sword.add(g)});
+weapon('axe',()=>spawn());
+weapon('arrow',()=>setType(P.type));
 const axeW=axe;axe=par=>{if(!gear.axe)return axeW(par);const g=gear.axe.clone();par.add(g);return g};
-const arrowW=makeArrow;makeArrow=t=>{if(!gear.arrow)return arrowW(t);const g=new THREE.Group();g.add(gear.arrow.clone());return g};
+/* 重いモデルの矢は、つがえている1本だけに使う（飛ぶ矢と刺さる矢は軽いまま） */
+const typeW=setType;setType=t=>{typeW(t);if(gear.arrow){nocked.children.forEach(o=>o.visible=false);nocked.add(gear.arrow.clone())}};
+/* モデルの弓に合わせて弦を張り直す */
+const beforeW=scene.onBeforeRender;scene.onBeforeRender=function(...a){
+  beforeW.apply(this,a);if(!gear.bow)return;
+  const c=Math.max(0,charge),p=sgeo.attributes.position;p.setXYZ(0,0,.62,-.09);p.setXYZ(1,0,0,-.09-c*.4);p.setXYZ(2,0,-.62,-.09);p.needsUpdate=true;
+  nocked.position.z=.4-c*.4;nocked.updateMatrixWorld(true);
+};

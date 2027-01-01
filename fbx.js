@@ -1,6 +1,6 @@
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版30　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版31　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
 function fbx(file,ok,fail){
   report(file,'読込中');
@@ -145,9 +145,11 @@ window.post=(s,c)=>{
       const at=n=>K.bone[n]&&boss.worldToLocal(K.bone[n].getWorldPosition(V()));
       const hand=at('RightHand'),index=at('RightHandIndex1'),pinky=at('RightHandPinky1'),fore=at('RightForeArm');
       arm.position.copy(hand);
+      const lh=at('LeftHand');
       if(index&&pinky&&fore){
         /* 握りの向き＝小指の付け根から人差し指の付け根。刃はその先に伸びる */
-        const z=index.clone().sub(pinky).normalize(),x=hand.clone().sub(fore);
+        /* 両手で握っている間は、左手から右手へ向かう線が刃の向き */
+        const z=lh&&lh.distanceTo(hand)<1?hand.clone().sub(lh).normalize():index.clone().sub(pinky).normalize(),x=hand.clone().sub(fore);
         x.addScaledVector(z,-x.dot(z)).normalize();
         arm.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,z.clone().cross(x),z));
         arm.position.lerp(index.clone().add(pinky).multiplyScalar(.5),.8);

@@ -8,7 +8,7 @@ function holdBow(){
   if(mid)hand.lerp(mid,.7);
   let up,fwd;
   if(drawing){fwd=look();up=V(0,1,0)}
-  else{up=i1&&p1?i1.sub(p1).normalize():V(0,1,0);up.y+=.5;up.normalize();fwd=V(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y))}
+  else{fwd=V(Math.sin(hero.rotation.y),0,Math.cos(hero.rotation.y));up=V(0,1,0).addScaledVector(fwd,.7).normalize()}
   fwd.addScaledVector(up,-fwd.dot(up)).normalize();if(drawing){up.addScaledVector(fwd,-up.dot(fwd)).normalize()}
   const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(fwd),up,fwd));
   bow.quaternion.copy(body.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
@@ -32,7 +32,7 @@ const playerC=updatePlayer;updatePlayer=dt=>{
 };
 let ui=null,fingers={};
 if(mobile){
-  pad.remove();
+  pad.style.visibility='hidden';
   ui=document.createElement('div');ui.id='ui';
   ui.innerHTML=`<style>#ui{position:fixed;inset:0;touch-action:none;display:none;-webkit-user-select:none;user-select:none}
   #ui b{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#0d0b0f99;border:1.5px solid #c9a45a99;color:#eadbb0;font-weight:400;font-size:17px;line-height:1.1}

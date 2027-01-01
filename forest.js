@@ -44,7 +44,7 @@ function updateFoes(dt){
     const p=f.g.position,dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz);
     f.g.visible=d<48;if(!f.g.visible)return;
     if(!f.m&&(actor.knight||!f.plain))dress(f);
-    if(f.s!='dead'&&mode=='play'){
+    if(f.s!='dead'&&mode!='title'){
       f.t-=dt;
       if(f.s=='idle'||f.s=='chase'){
         f.s=d<(f.s=='chase'?45:17)?'chase':'idle';

@@ -12,7 +12,7 @@ const soil=canvasTex(512,g=>{g.fillStyle='#8a8a78';g.fillRect(0,0,512,512);for(l
 soil.wrapS=soil.wrapT=THREE.RepeatWrapping;soil.anisotropy=8;
 const gu={soil:{value:soil},pave:{value:tex}};
 loader_.load('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_diff_1k.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;gu.pave.value=t});
-{const g=new THREE.PlaneGeometry(470,380,310,270);g.rotateX(-Math.PI/2);g.translate(0,0,-45);
+{const g=new THREE.PlaneGeometry(470,380,235,190);g.rotateX(-Math.PI/2);g.translate(0,0,-45);
 const p=g.attributes.position,w=[],col=[];
 for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),n=vn(x*.3,z*.3),big=vn(x*.05,z*.05);
   w.push(clamp((paved(x,z)+(n-.5)*7)/3+.5,0,1));
@@ -26,7 +26,7 @@ mesh(g,m).castShadow=false}
 /* 揺れる草：主人公の周りに常に生える */
 const gr={time:{value:0},center:{value:new THREE.Vector2()},fogColor:{value:scene.fog.color},fogDensity:{value:.02}};
 {const g=new THREE.InstancedBufferGeometry(),v=[];for(let i=0;i<5;i++){const x=rnd(-.3,.3),z=rnd(-.3,.3),h=rnd(.3,.65);v.push(x-.025,0,z,x+.025,0,z,x+rnd(-.15,.15),h,z+rnd(-.15,.15))}
-g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const n=mobile?6000:12000,off=new Float32Array(n*3);for(let i=0;i<n*3;i+=3){off[i]=rnd(0,44);off[i+1]=rnd(0,44);off[i+2]=Math.random()}
+g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const n=mobile?3200:12000,off=new Float32Array(n*3);for(let i=0;i<n*3;i+=3){off[i]=rnd(0,44);off[i+1]=rnd(0,44);off[i+2]=Math.random()}
 g.setAttribute('off',new THREE.InstancedBufferAttribute(off,3));g.instanceCount=n;
 const o=new THREE.Mesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:gr,
 vertexShader:`attribute vec3 off;uniform float time;uniform vec2 center;varying float vy,vr,vd;
@@ -48,9 +48,9 @@ function merge(list){const pos=[],nor=[],uv=[];list.forEach(g=>{const n=g.index?
   const o=new THREE.BufferGeometry();[['position',pos,3],['normal',nor,3],['uv',uv,2]].forEach(([k,a,s])=>o.setAttribute(k,new THREE.Float32BufferAttribute(a,s)));return o}
 const wood_=[new THREE.CylinderGeometry(.14,.42,6,9).translate(0,3,0)];
 for(let i=0;i<6;i++)wood_.push(new THREE.CylinderGeometry(.03,.11,2.4,5).translate(0,1.2,0).rotateZ(rnd(.7,1.2)).rotateY(i*1.1).translate(0,3+i*.45,0));
-const cards=[];for(let i=0;i<22;i++){const y=rnd(3.6,7.8),r=rnd(.2,2.4)*(1.25-(y-3.6)/6),a=rnd(0,6.3);cards.push(new THREE.PlaneGeometry(2.4,2.4).rotateX(rnd(-1.2,1.2)).rotateY(rnd(0,6.3)).translate(Math.cos(a)*r,y,Math.sin(a)*r))}
+const cards=[];for(let i=0;i<15;i++){const y=rnd(3.6,7.8),r=rnd(.2,2.4)*(1.25-(y-3.6)/6),a=rnd(0,6.3);cards.push(new THREE.PlaneGeometry(2.4,2.4).rotateX(rnd(-1.2,1.2)).rotateY(rnd(0,6.3)).translate(Math.cos(a)*r,y,Math.sin(a)*r))}
 const woods=[];
-for(let i=0;i<9000&&woods.length<(mobile?560:950);i++){const north_=i%4>0,x=rnd(-218,218),z=north_?rnd(-220,-30):rnd(-25,130);
+for(let i=0;i<9000&&woods.length<(mobile?340:950);i++){const north_=i%4>0,x=rnd(-218,218),z=north_?rnd(-220,-30):rnd(-25,130);
   if(paved(x,z)>-7||trail(x,z)<5||Math.abs(x-riverX(z))<10||Math.hypot(x+150,z-40)<46||Math.hypot(x,z+38)<8||spots.some(s=>Math.hypot(s[0]-x,s[1]-z)<4)||woods.some(t=>Math.hypot(t[0]-x,t[2]-z)<4.2))continue;
   woods.push([x,0,z,rnd(.75,1.5),rnd(0,6)]);pillars.push({x,z,r:.45,h:6})}
 scatter(merge(wood_),bark,woods,true);
