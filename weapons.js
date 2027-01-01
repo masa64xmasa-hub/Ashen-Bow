@@ -1,21 +1,3 @@
-/* ===== 当たった場所に矢が刺さり、12秒で消える ===== */
-let stuck=[];
-const unstick=s=>s.o.parent&&s.o.parent.remove(s.o);
-const shotsW=updateShots;updateShots=dt=>{
-  const old=arrows.slice();shotsW(dt);
-  old.forEach(a=>{
-    if(arrows.includes(a)||a.life<=0)return;
-    const o=a.o,p=o.position;o.lookAt(p.clone().add(a.v));
-    const foe=foes.find(f=>f.g.visible&&Math.hypot(p.x-f.g.position.x,p.z-f.g.position.z)<.85&&p.y<2.5);
-    const onBoss=!foe&&fight&&Math.hypot(p.x-boss.position.x,p.z-boss.position.z)<1.3&&p.y<4.4;
-    p.addScaledVector(a.v.clone().normalize(),-.3);scene.add(o);
-    if(foe)foe.g.attach(o);else if(onBoss){boss.updateMatrixWorld(true);boss.attach(o)}else p.y+=a.h||0;
-    stuck.push({o,t:12});
-  });
-  stuck=stuck.filter(s=>{s.t-=dt;if(s.t<1)s.o.scale.setScalar(Math.max(.01,s.t));if(s.t<=0){unstick(s);return false}return true});
-  while(stuck.length>12)unstick(stuck.shift());
-};
-const resetW=reset;reset=()=>{stuck.forEach(unstick);stuck=[];resetW()};
 /* ===== weapons フォルダの武器モデルを使う（.glb か .fbx） ===== */
 const gear={};
 function fit(name,m){
@@ -33,18 +15,37 @@ function fit(name,m){
 }
 function weapon(name,use){
   const done=g=>{report('weapons/'+name,'OK');gear[name]=fit(name,g.scene);use(gear[name])};
-  new THREE.GLTFLoader().load(`weapons/${name}.glb`,done,undefined,()=>report('weapons/'+name,'なし'));
+  new THREE.GLTFLoader().load(`weapons/${name}.glb?v=33`,done,undefined,()=>report('weapons/'+name,'なし'));
 }
 weapon('bow',g=>{bow.children.forEach(o=>{if(o.isMesh)o.visible=false});bow.add(g)});
 weapon('sword',g=>{sword.children.forEach(o=>o.visible=false);sword.add(g)});
 weapon('axe',()=>spawn());
 weapon('arrow',()=>setType(P.type));
 const axeW=axe;axe=par=>{if(!gear.axe)return axeW(par);const g=gear.axe.clone();par.add(g);return g};
-/* 重いモデルの矢は、つがえている1本だけに使う（飛ぶ矢と刺さる矢は軽いまま） */
-const typeW=setType;setType=t=>{typeW(t);if(gear.arrow){nocked.children.forEach(o=>o.visible=false);nocked.add(gear.arrow.clone())}};
-/* モデルの弓に合わせて弦を張り直す */
-const beforeW=scene.onBeforeRender;scene.onBeforeRender=function(...a){
-  beforeW.apply(this,a);if(!gear.bow)return;
-  const c=Math.max(0,charge),p=sgeo.attributes.position;p.setXYZ(0,0,.62,-.09);p.setXYZ(1,0,0,-.09-c*.4);p.setXYZ(2,0,-.62,-.09);p.needsUpdate=true;
-  nocked.position.z=.4-c*.4;nocked.updateMatrixWorld(true);
+/* つがえた矢・飛ぶ矢・刺さる矢のすべてに同じモデルを使う（形のデータは共有） */
+const arrowW=makeArrow;makeArrow=t=>{if(!gear.arrow)return arrowW(t);const g=new THREE.Group();g.add(gear.arrow.clone());return g};
+/* 弓と矢を両手の位置に合わせ、弦は右手で引く */
+bow.children.forEach(o=>{if(o.isLine)o.material.color.set(0x2a1c12)});
+const Z=V(0,0,1),GRIP=V(0,0,.06);
+const beforeW=scene.onBeforeRender;scene.onBeforeRender=function(...args){
+  beforeW.apply(this,args);
+  const p=sgeo.attributes.position,tipZ=gear.bow?-.09:-.25,H=actor.archer;
+  const nock=V(0,0,tipZ);nocked.quaternion.set(0,0,0,1);
+  if(H&&mode=='play'&&(charge>=0||aim)&&H.bone.LeftHand&&H.bone.RightHand){
+    const at=(h,m)=>{const v=H.bone[h].getWorldPosition(V());return H.bone[m]?v.lerp(H.bone[m].getWorldPosition(V()),.7):v};
+    const lh=at('LeftHand','LeftHandMiddle1'),rh=at('RightHand','RightHandMiddle1');
+    let fwd=lh.clone().sub(rh);const span=fwd.length();
+    fwd=span>.25&&fwd.angleTo(look())<1?fwd.normalize():look();
+    const up=V(0,1,0).addScaledVector(fwd,-fwd.y).normalize();
+    const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(fwd),up,fwd));
+    bow.quaternion.copy(body.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
+    bow.position.copy(body.worldToLocal(lh.clone().sub(GRIP.clone().applyQuaternion(q))));
+    bow.updateMatrixWorld(true);
+    const r=bow.worldToLocal(rh);nock.set(0,clamp(r.y,-.08,.12),clamp(r.z,-.75,tipZ));
+    const dir=GRIP.clone().sub(nock).normalize();
+    nocked.quaternion.setFromUnitVectors(Z,dir);
+    nocked.position.copy(nock).addScaledVector(dir,.47);
+  }else nocked.position.set(0,0,tipZ+.47);
+  p.setXYZ(0,0,.62,tipZ);p.setXYZ(1,nock.x,nock.y,nock.z);p.setXYZ(2,0,-.62,tipZ);p.needsUpdate=true;
+  bow.updateMatrixWorld(true);
 };
