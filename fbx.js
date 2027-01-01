@@ -1,12 +1,13 @@
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版35　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版37　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
 function fbx(file,ok,fail){
   report(file,'読込中');
   const dir=file.split(/[_.]/)[0];
   /* 先にキャラ名のフォルダを探し、なければ同じ場所を探す */
-  const get=(url,ng)=>new THREE.FBXLoader().load(url,g=>{report(file,'OK');ok(g)},undefined,ng);
+  const why=(url,e)=>{if(e instanceof Error&&!/404/.test(e.message)){report(url,'エラー '+e.message.slice(0,60));if(typeof showErr=='function')showErr(url,e);else setTimeout(()=>showErr(url,e),3000)}};
+  const get=(url,ng)=>new THREE.FBXLoader().load(url,g=>{report(file,'OK');ok(g)},undefined,e=>{why(url,e);ng()});
   get(dir+'/'+file,()=>get(file,()=>{report(file,'なし');fail&&fail()}));
 }
 function setup(name,parent,height,anims,ready){
