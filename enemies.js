@@ -88,7 +88,7 @@ const playerE=updatePlayer;updatePlayer=dt=>{
 };
 const spawnE=spawn;spawn=()=>{spawnE();resetMobs()};
 const resetE=reset;reset=()=>{resetE();resetMobs()};
-const bar2=document.createElement('div');bar2.className='a';bar2.style.cssText='left:50%;top:84px;transform:translateX(-50%);width:min(700px,70vw);display:none';
+const bar2=document.createElement('div');bar2.className='a';bar2.style.cssText='left:50%;top:124px;transform:translateX(-50%);width:min(700px,70vw);display:none';
 bar2.innerHTML='<b style="font-weight:400;letter-spacing:.1em"></b><div class="bar"><i class="red"></i></div>';document.body.append(bar2);
 const postE=window.post;window.post=(s,c)=>{
   bar2.style.display=curBoss&&mode=='play'?'block':'none';if(curBoss){bar2.firstChild.textContent=curBoss.K.boss;bar2.querySelector('i').style.width=Math.max(0,curBoss.hp/curBoss.K.hp*100)+'%'}

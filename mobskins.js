@@ -6,7 +6,10 @@ let wolfT=null;
 (()=>{
   const paths=['wolf/wolf_idle.glb','wolf/wolf.glb','wolf_idle.glb','wolf.glb'];report('wolf.glb','読込中');
   const next=i=>{if(i>=paths.length)return report('wolf.glb','なし');new THREE.GLTFLoader().load(paths[i],g=>{
-    const m=g.scene,bones={};m.updateMatrixWorld(true);m.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+    const m=g.scene,bones={};
+    /* 展示用の床の板（黒い巨大な箱に見えていたもの）を取り除く */
+    const junk=[];m.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)junk.push(o)});junk.forEach(o=>o.parent.remove(o));
+    m.updateMatrixWorld(true);m.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
     const find=re=>{const k=Object.keys(bones).find(n=>re.test(n));return k&&bones[k].getWorldPosition(V())};
     const box_=new THREE.Box3();Object.values(bones).forEach(b=>box_.expandByPoint(b.getWorldPosition(V())));
     const size=box_.getSize(V()),head_=find(/^Kopf_0?3/),tail=find(/Schwanz_003/),turn=new THREE.Group();turn.add(m);
