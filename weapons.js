@@ -14,6 +14,7 @@ function fit(name,m){
   const g=new THREE.Group();g.add(turn);return g;
 }
 function weapon(name,use){
+  report('weapons/'+name,'読込中');
   const done=g=>{report('weapons/'+name,'OK');gear[name]=fit(name,g.scene);use(gear[name])};
   new THREE.GLTFLoader().load(`weapons/${name}.glb?v=33`,done,undefined,()=>report('weapons/'+name,'なし'));
 }
