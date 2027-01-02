@@ -20,9 +20,19 @@ curtain(-208,-166,12,14,12);curtain(-208,-166,66,68,12);curtain(-208,-206,14,66,
 mesh(box(2,5,12),stone,scene,-167,9.5,40);
 mesh(box(42,.8,56),timber,scene,-187,12.4,40).castShadow=false;
 [[-208,13],[-208,67],[-166,13],[-166,67]].forEach(([x,z])=>bastion(x,z,3.5,20));
-mesh(box(38,.06,6),rug,scene,-186,.06,40);mesh(box(7,.25,12),stone,scene,-202,.12,40);
-mesh(box(2,1.2,2.4),gold,scene,-203.5,.85,40);mesh(box(.5,4,2.8),gold,scene,-204.6,2.4,40);walls.push([-205,-202.5,38.6,41.4]);
+mesh(box(34,.06,6),rug,scene,-186,6.06,40);mesh(box(7,.25,12),stone,scene,-202,6.12,40);
+mesh(box(2,1.2,2.4),gold,scene,-203.5,6.85,40);mesh(box(.5,4,2.8),gold,scene,-204.6,8.4,40);walls.push([-205,-202.5,38.6,41.4]);
 for(let x=-198;x<=-174;x+=8)[27,53].forEach(z=>{mesh(cyl(.9,1.1,12,12),stone,scene,x,6,z);mesh(box(2.4,.6,2.4),stone,scene,x,.3,z);pillars.push({x,z,r:1.2,h:12});torch(x,z+(z<40?1.3:-1.3));banner(x+4,6,z<40?14.1:65.9,0)});
-for(let x=-196;x<=-176;x+=10){mesh(new THREE.TorusGeometry(1.6,.08,6,20),iron,scene,x,8,40).rotation.x=Math.PI/2;for(let i=0;i<6;i++)mesh(ball(.12),glowM,scene,x+Math.cos(i)*1.6,8.2,40+Math.sin(i)*1.6)}
+for(let x=-196;x<=-176;x+=10){mesh(new THREE.TorusGeometry(1.6,.08,6,20),iron,scene,x,11,40).rotation.x=Math.PI/2;for(let i=0;i<6;i++)mesh(ball(.12),glowM,scene,x+Math.cos(i)*1.6,11.2,40+Math.sin(i)*1.6)}
 [[-187,40,0xffa050],[-200,40,0xff6030]].forEach(([x,z,c])=>{const l=new THREE.PointLight(c,1.5,34);l.position.set(x,7,z);scene.add(l)});
 [[-205,18],[-170,18],[-205,62],[-170,62]].forEach(([x,z])=>{for(let i=0;i<4;i++)mesh(box(1,1,1),timber,scene,x+(i%2),.5+(i>1),z);walls.push([x-.6,x+1.6,z-.6,z+.6])});
+/* 2階の床（階段の上は吹き抜け） */
+mesh(box(40,.3,43),timber,scene,-187,5.85,35.5);mesh(box(13,.3,9),timber,scene,-173.5,5.85,61.5);mesh(box(6,.3,9),timber,scene,-203,5.85,61.5);
+for(let i=0;i<20;i++)mesh(box(1,.3+i*.3,9),stone,scene,-199.5+i,(.3+i*.3)/2,61.5);
+/* 1階の仕切り壁と、2階の手すり */
+mesh(box(1,5.7,31),stone,scene,-184.5,2.85,29.5);mesh(box(1,5.7,26),stone,scene,-192.5,2.85,43);
+mesh(box(17,1.1,.4),timber,scene,-191.5,6.55,56.5);mesh(box(.4,1.1,9),timber,scene,-200.5,6.55,61.5);
+/* 中庭の内壁：回り込まないと本丸へ行けない */
+curtain(-120,-118,12,68,6);curtain(-150,-148,-23,28,7);curtain(-150,-148,52,103,7);
+curtain(-148,-136,28,30,5);curtain(-136,-134,44,52,5);curtain(-148,-136,50,52,5);
+[[-119,12],[-119,68],[-149,28],[-149,52]].forEach(([x,z])=>bastion(x,z,2.4,10));
