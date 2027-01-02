@@ -34,7 +34,7 @@ BONFIRES.forEach((b,n)=>{
 const nearFire=()=>BONFIRES.find(b=>Math.hypot(hero.position.x-b.x,hero.position.z-b.z)<3.2);
 pray=()=>{
   const b=nearFire();if(mode!='play'||paused||fight||!b)return;
-  save.lit[b.id]=true;save.at=b.id;save.check=true;store();P.hp=P.st=100;P.flask=3;P.ammo=[Infinity,8,5];setType(P.type);spawn();
+  save.lit=save.lit||{};save.lit[b.id]=true;save.at=b.id;save.check=true;store();P.hp=P.st=100;P.flask=3;P.ammo=[Infinity,8,5];setType(P.type);spawn();
   sfx.heal();say(b.name+'の篝火に火を灯した');spark(V(b.x,1,b.z),0xffb040,60,3,-3,1.5);
 };
 const resetB=reset;reset=()=>{resetB();const b=BONFIRES.find(f=>f.id==save.at);if(b){hero.position.set(b.x,0,b.z+2.3);yaw=lastYaw=0;tstep=5}};
@@ -43,7 +43,7 @@ const playerB=updatePlayer;updatePlayer=dt=>{playerB(dt);$('pray').style.display
 const postB=window.post;window.post=(s,c)=>{
   const now=performance.now()/1000,d=Math.min(.05,now-bt);bt=now;flameU.time.value=now;
   BONFIRES.forEach(b=>{const near=Math.hypot(hero.position.x-b.x,hero.position.z-b.z)<55;b.g.visible=near;if(!near){b.light.intensity=0;return}
-    const lit=save.lit[b.id],k=lit?1:.5,w=Math.sin(now*9+b.x)*.08+Math.sin(now*23+b.z)*.05;
+    const lit=save.lit&&save.lit[b.id],k=lit?1:.5,w=Math.sin(now*9+b.x)*.08+Math.sin(now*23+b.z)*.05;
     b.fire.scale.set(k,k*(1+w),k);b.light.intensity=(lit?1.9:.8)+w*3;b.glow.material.opacity=(lit?.45:.22)+w;
     const a=b.sparks.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)+d*(.5+i%5*.18);if(y>(lit?3.2:1.6))y=.3;a.setXYZ(i,a.getX(i)+Math.sin(now*2+i)*d*.2,y,a.getZ(i))}a.needsUpdate=true});
   postB(s,c);

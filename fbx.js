@@ -1,6 +1,6 @@
 /* ===== MixamoのFBXを読み込む（index.htmlと同じ場所に置く） ===== */
 const info=document.createElement('div');info.style.cssText='font-size:12px;opacity:.8;max-width:90vw';$('menu').append(info);
-const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版39　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
+const status_={};const report=(f,t)=>{status_[f]=t;info.textContent="版40　"+Object.entries(status_).map(([k,v])=>k+'：'+v).join('　')};
 const actor={};
 /* 大きなファイルは2つずつ順番に読み込む（iPadのメモリ不足を防ぐ） */
 const jobs=[];let running=0;
