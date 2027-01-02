@@ -14,7 +14,7 @@ const PAT={
 };
 const thinkH=think;think=(m,dt)=>{
   colLv=m.lvl||0;
-  if(m.dodge>0){m.dodge-=dt;m.g.position.addScaledVector(m.side,11*dt);collide(m.g.position,m.K.r);walk(m.u.legs,clock*18,.8);return}
+  if(m.dodge>0){m.dodge-=dt;m.g.rotation.y=Math.atan2(m.side.x,m.side.z);m.g.position.addScaledVector(m.side,9*dt);collide(m.g.position,m.K.r);walk(m.u.legs,clock*18,.8);return}
   /* 別の階にいる主人公には気づかない */
   if(Math.abs(heroY-(m.lvl||0)*6)>2.5&&m.s!='dead'){m.s='idle';return}
   const was=m.s;thinkH(m,dt);
@@ -31,17 +31,17 @@ const shotsH=updateShots;updateShots=dt=>{
   arrows.forEach(a=>{
     a.tried=a.tried||new Set();
     const test=(key,p,r,chance,go)=>{if(a.tried.has(key))return;const side=incoming(a,p,r);if(!side)return;a.tried.add(key);if(Math.random()<chance*(a.ult?0:1))go(side)};
-    mobs.forEach(m=>{if(m.g.visible&&(m.lvl||0)==heroLv&&(m.s=='chase'||m.s=='idle'))test(m,m.g.position,m.K.r,CHANCE[m.k],s=>{m.dodge=.32;m.side=s;m.s='chase'})});
-    foes.forEach(f=>{if(f.g.visible&&(f.s=='chase'||f.s=='idle'))test(f,f.g.position,.7,.45,s=>{f.s='dodge';f.t=.32;f.side=s})});
-    if(fight&&B.hp>0&&B.s=='idle')test(boss,boss.position,1,.4,s=>{vDodge=.35;vSide=s;sfx.roll()});
+    mobs.forEach(m=>{if(m.g.visible&&(m.lvl||0)==heroLv&&(m.s=='chase'||m.s=='idle'))test(m,m.g.position,m.K.r,CHANCE[m.k],s=>{m.dodge=.55;m.side=s;m.s='chase'})});
+    foes.forEach(f=>{if(f.g.visible&&(f.s=='chase'||f.s=='idle'))test(f,f.g.position,.7,.45,s=>{f.s='dodge';f.t=.55;f.side=s})});
+    if(fight&&B.hp>0&&B.s=='idle')test(boss,boss.position,1,.4,s=>{vDodge=.55;vSide=s;sfx.roll()});
   });
   const before=mobs.map(m=>m.hp),full=arrows.some(a=>a.c>=1);shotsH(dt);
   /* 重装兵は正面からの弱い矢を盾で防ぐ */
   mobs.forEach((m,i)=>{const lost=before[i]-m.hp;if(m.k!='guard'||lost<=0||m.s=='dead'||full)return;const a=Math.atan2(hero.position.x-m.g.position.x,hero.position.z-m.g.position.z)-m.g.rotation.y;
     if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<1.1){m.hp+=lost*.75;spark(m.g.position.clone().setY(1.4),0xfff0b0,12,4);sfx.hit(true)}});
 };
-const foesH=updateFoes;updateFoes=dt=>{foesH(dt);foes.forEach(f=>{if(f.s=='dodge'){f.g.position.addScaledVector(f.side,10*dt);collide(f.g.position,.5)}})};
-const bossH=updateBoss;updateBoss=dt=>{colLv=0;bossH(dt);if(vDodge>0&&B.hp>0){vDodge-=dt;boss.position.addScaledVector(vSide,12*dt);collide(boss.position,1)}};
+const foesH=updateFoes;updateFoes=dt=>{foesH(dt);foes.forEach(f=>{if(f.s=='dodge'){f.g.position.addScaledVector(f.side,8*dt);collide(f.g.position,.5)}})};
+const bossH=updateBoss;updateBoss=dt=>{colLv=0;bossH(dt);if(vDodge>0&&B.hp>0){vDodge-=dt;boss.position.addScaledVector(vSide,10*dt);collide(boss.position,1)}};
 /* ===== 本丸の2階と階段 ===== */
 let heroY=0,heroLv=0,colLv=0;
 const onStair=p=>p.x>-200&&p.x<-180&&p.z>57&&p.z<66,stairH=x=>clamp((x+200)/20,0,1)*6;
