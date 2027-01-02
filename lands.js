@@ -43,7 +43,7 @@ const playerL=updatePlayer;updatePlayer=dt=>{
   if(mode=='play'&&Math.abs(h.x-riverX(h.z))<5&&Math.abs(h.z-40)>3){const k=Math.hypot(h.x-(updatePlayer.x??h.x),h.z-(updatePlayer.z??h.z));if(k<1){h.x=lerp(h.x,updatePlayer.x??h.x,.45);h.z=lerp(h.z,updatePlayer.z??h.z,.45)}}
   updatePlayer.x=h.x;updatePlayer.z=h.z;
   /* 篝火に触れた瞬間だけ、倒したオークが復活する（離れて近づき直すと再び発動） */
-  const touch=[[0,30],[0,-38]].some(([bx,bz])=>Math.hypot(h.x-bx,h.z-bz)<2.4);
+  const touch=BONFIRES.some(b=>Math.hypot(h.x-b.x,h.z-b.z)<2.4);
   if(mode=='play'&&touch&&!updatePlayer.touch&&foes.some(f=>f.s=='dead')){spawn();foes.forEach(f=>f.rise=1);say('篝火が揺れ、亡者が目を覚ました');sfx.tell()}
   updatePlayer.touch=touch;
   foes.forEach(f=>{
